@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -20,6 +20,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ChevronDown, X } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { API_ENDPOINTS, API_CONFIG } from '@/config/api';
+import { getTodayDateInputValue } from '@/lib/utils';
+import PageHeader from '@/components/PageHeader';
 
 interface Building {
   _id: string;
@@ -234,25 +236,27 @@ const AddGeneralIncentive = () => {
   };
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex space-x-4 border-b pb-4">
-        <div className="border-b-2 border-blue-600 pb-2">
-          <span className="text-blue-600 font-medium">ADD GENERAL INCENTIVE</span>
-        </div>
-      </div>
-
+    <div className="page-shell">
+      <PageHeader
+        eyebrow="Incentives"
+        title="General incentive entry"
+        description="Apply a fixed incentive amount to selected production buildings over a date range."
+      />
       <Card>
-        <CardHeader>
-          <CardTitle>Add General Incentive</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-6 p-5 sm:p-7">
+          <section aria-labelledby="general-incentive-period">
+            <div className="mb-4">
+              <h2 id="general-incentive-period" className="text-sm font-semibold text-slate-900">Effective period</h2>
+              <p className="mt-1 text-xs text-slate-500">Select the production dates and buildings that will receive this incentive.</p>
+            </div>
           {/* Production Date Range */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="productionFromDate">Production From Date</Label>
               <Input
                 id="productionFromDate"
                 type="date"
+                max={getTodayDateInputValue()}
                 value={productionFromDate}
                 onChange={(e) => setProductionFromDate(e.target.value)}
                 className="mt-2"
@@ -263,16 +267,18 @@ const AddGeneralIncentive = () => {
               <Input
                 id="productionToDate"
                 type="date"
+                max={getTodayDateInputValue()}
                 value={productionToDate}
                 onChange={(e) => setProductionToDate(e.target.value)}
                 className="mt-2"
               />
             </div>
           </div>
+          </section>
 
           {/* Building Selection */}
           <div>
-            <Label>Select Buildings</Label>
+            <Label>Select buildings</Label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
@@ -316,8 +322,8 @@ const AddGeneralIncentive = () => {
           {/* Selected Buildings with Amounts */}
           {selectedBuildings.length > 0 && (
             <div>
-              <Label>Building Incentive Amounts</Label>
-              <div className="border rounded-lg mt-2">
+              <Label>Building incentive amounts</Label>
+              <div className="table-frame mt-2">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -361,7 +367,6 @@ const AddGeneralIncentive = () => {
             <Button 
               onClick={handleSubmit} 
               disabled={isSubmitting || selectedBuildings.length === 0 || !productionFromDate || !productionToDate}
-              className="bg-blue-600 hover:bg-blue-700"
             >
               {isSubmitting ? 'Saving...' : 'Save General Incentive'}
             </Button>

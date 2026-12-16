@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -30,6 +30,7 @@ import { format } from 'date-fns';
 import { CalendarIcon, Plus, Search, X, ChevronDown } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { API_ENDPOINTS } from '@/config/api';
+import PageHeader from '@/components/PageHeader';
 
 interface Shift {
   _id: string;
@@ -385,15 +386,21 @@ const AddNewAllowance = () => {
   };
 
   return (
-    <div className="p-6 space-y-6">
-
+    <div className="page-shell">
+      <PageHeader
+        eyebrow="Incentives"
+        title="Allowance entry"
+        description="Assign a configured allowance to employees for a selected building, shift, and production date."
+      />
       <Card>
-        <CardHeader>
-          <CardTitle>Add New Allowance</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-6 p-5 sm:p-7">
+          <section aria-labelledby="allowance-scope-heading">
+          <div className="mb-4">
+            <h2 id="allowance-scope-heading" className="text-sm font-semibold text-slate-900">Allowance details</h2>
+            <p className="mt-1 text-xs text-slate-500">Set the date and applicable building, shift, and allowance type.</p>
+          </div>
           {/* Form Filters */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {/* Production Date */}
             <div>
               <Label>Production Date</Label>
@@ -511,10 +518,16 @@ const AddNewAllowance = () => {
               </Select>
             </div>
           </div>
+          </section>
 
           {/* Search Employee */}
+          <section aria-labelledby="allowance-employees-heading" className="border-t border-slate-100 pt-6">
+          <div className="mb-4">
+            <h2 id="allowance-employees-heading" className="text-sm font-semibold text-slate-900">Select employees</h2>
+            <p className="mt-1 text-xs text-slate-500">Add one or more employees to this allowance batch.</p>
+          </div>
           <div>
-            <Label>Search Employee</Label>
+            <Label>Search employee</Label>
             <div className="flex space-x-2">
               <Input
                 placeholder="Search by employee code"
@@ -556,7 +569,7 @@ const AddNewAllowance = () => {
           {selectedEmployees.length > 0 && (
             <div>
               <Label>Selected Employees</Label>
-              <div className="border rounded-lg mt-2">
+              <div className="table-frame mt-2">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -599,6 +612,7 @@ const AddNewAllowance = () => {
               {isSubmitting ? 'Saving...' : 'Save Allowance Records'}
             </Button>
           </div>
+          </section>
         </CardContent>
       </Card>
     </div>

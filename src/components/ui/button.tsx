@@ -5,19 +5,22 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background shadow-sm transition-all duration-200 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none disabled:active:translate-y-0 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        default:
+          "bg-gradient-to-r from-[#3074d8] via-[#168eaa] to-[#12a451] text-primary-foreground shadow-emerald-950/15 hover:from-[#2867c7] hover:via-[#117f98] hover:to-[#0d9448]",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+          "bg-red-600 text-destructive-foreground shadow-red-950/15 hover:bg-red-700",
         outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+          "border border-slate-200 bg-gradient-to-br from-white via-white to-sky-50 text-foreground hover:from-sky-50 hover:to-emerald-50 hover:text-accent-foreground",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+          "border border-slate-200 bg-gradient-to-br from-white to-slate-100 text-secondary-foreground hover:from-slate-100 hover:to-slate-200",
+        ghost:
+          "bg-gradient-to-b from-transparent to-slate-100/40 hover:from-sky-50 hover:to-emerald-50 hover:text-accent-foreground",
+        link:
+          "bg-gradient-to-r from-transparent to-sky-50/80 text-sky-700 underline-offset-4 hover:to-emerald-50 hover:underline",
       },
       size: {
         default: "h-10 px-4 py-2",

@@ -12,6 +12,7 @@ export const API_ENDPOINTS = {
   CREATE_ALLOWANCE: `${API_CONFIG.BASE_URL}/createAllowence`,
   UPDATE_ALLOWANCE: (id: string) => `${API_CONFIG.BASE_URL}/updateAllowence/${id}`,
   DOWNLOAD_REPORT: `${API_CONFIG.BASE_URL}/downloadReport`,
+  DOWNLOAD_SPREADSHEET: `${API_CONFIG.BASE_URL}/downloadSpreadsheet`,
   PRODUCTION_DEPT: `${API_CONFIG.BASE_URL}/ProductionDept`,
   PRODUCTION_SHIFT: `${API_CONFIG.BASE_URL}/ProductionShift`,
   GET_ALLOWANCES: `${API_CONFIG.BASE_URL}/getAllowences`,

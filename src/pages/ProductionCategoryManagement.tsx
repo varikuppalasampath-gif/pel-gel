@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -29,6 +29,7 @@ import { Plus, Edit } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import BuildingForm from '@/components/BuildingForm';
 import { API_CONFIG } from '@/config/api';
+import PageHeader from '@/components/PageHeader';
 
 interface Building {
   _id: string;
@@ -137,24 +138,23 @@ const ProductionCategoryManagement = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="page-shell">
+      <PageHeader
+        eyebrow="Master data"
+        title="Production buildings"
+        description="Manage the locations used to record production and incentives."
+        actions={<Button onClick={handleAddBuilding}><Plus className="h-4 w-4" />Add building</Button>}
+      />
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-2xl font-bold">Production Building Master</CardTitle>
-          <Button onClick={handleAddBuilding} className="bg-blue-600 hover:bg-blue-700">
-            <Plus className="h-4 w-4 mr-2" />
-            ADD
-          </Button>
-        </CardHeader>
-        <CardContent>
-          <div className="border rounded-lg">
+        <CardContent className="p-5 sm:p-6">
+          <div className="table-frame">
             <Table>
               <TableHeader>
-                <TableRow className="bg-gray-800 text-white">
-                  <TableHead className="text-white font-bold">#</TableHead>
-                  <TableHead className="text-white font-bold">Building Name</TableHead>
-                  <TableHead className="text-white font-bold">Description</TableHead>
-                  <TableHead className="text-white font-bold">Actions</TableHead>
+                <TableRow>
+                  <TableHead>#</TableHead>
+                  <TableHead>Building Name</TableHead>
+                  <TableHead>Description</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -172,7 +172,7 @@ const ProductionCategoryManagement = () => {
                   </TableRow>
                 ) : (
                   buildings.map((building, index) => (
-                    <TableRow key={building._id} className={index % 2 === 1 ? "bg-red-50" : ""}>
+                    <TableRow key={building._id}>
                       <TableCell className="font-medium">{(currentPage - 1) * 10 + index + 1}</TableCell>
                       <TableCell>{building.buildingName}</TableCell>
                       <TableCell>{building.description}</TableCell>
@@ -180,7 +180,6 @@ const ProductionCategoryManagement = () => {
                         <Button
                           size="sm"
                           onClick={() => handleEditBuilding(building)}
-                          className="bg-orange-500 hover:bg-orange-600"
                         >
                           <Edit className="h-4 w-4 mr-1" />
                           EDIT

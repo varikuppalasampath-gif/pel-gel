@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -22,6 +22,7 @@ import { Search, Plus, Edit } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import AddEditEmployeeForm from '@/components/AddEditEmployeeForm';
 import { API_CONFIG } from '@/config/api';
+import PageHeader from '@/components/PageHeader';
 
 interface Employee {
   _id: string;
@@ -131,32 +132,34 @@ const StaffManagement = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="page-shell">
+      <PageHeader
+        eyebrow="People"
+        title="Employee master"
+        description="Maintain employee identities and organizational details."
+      />
       <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold">Employee Master</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex justify-between items-center mb-6">
-            <div className="flex items-center space-x-2">
+        <CardContent className="p-5 sm:p-6">
+          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex w-full items-center gap-2 sm:max-w-lg">
               <Input
                 placeholder="Search by Employee Code..."
                 value={searchCode}
                 onChange={(e) => setSearchCode(e.target.value)}
-                className="w-64"
+                className="min-w-0 flex-1"
               />
               <Button onClick={handleSearch} disabled={isLoading}>
                 <Search className="h-4 w-4 mr-2" />
-                SEARCH
+                Search
               </Button>
             </div>
             <Button onClick={handleAddEmployee} className="bg-blue-600 hover:bg-blue-700">
               <Plus className="h-4 w-4 mr-2" />
-              ADD
+              Add employee
             </Button>
           </div>
 
-          <div className="border rounded-lg">
+          <div className="table-frame">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -196,8 +199,8 @@ const StaffManagement = () => {
                         <TableCell>
                           <Button
                             size="sm"
+                            variant="outline"
                             onClick={() => handleEditEmployee(employee)}
-                            className="bg-orange-500 hover:bg-orange-600"
                           >
                             <Edit className="h-4 w-4 mr-1" />
                             EDIT

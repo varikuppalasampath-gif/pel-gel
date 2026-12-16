@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/components/ui/use-toast';
 import { API_ENDPOINTS } from '@/config/api';
-import { Rocket } from 'lucide-react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
 
 const Login = () => {
   const [username, setUsername] = useState('');
@@ -77,56 +77,74 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="max-w-md w-full space-y-8 p-8">
-        <div className="text-center">
-          <div className="flex justify-center mb-6">
-            <div className="flex items-center space-x-3">
-              <Rocket className="w-8 h-8 text-red-500" />
-              <h1 className="text-2xl font-bold text-red-500">Premier Explosives Limited</h1>
-            </div>
+    <div className="login-shell">
+      <section className="login-brand-panel">
+        <div className="login-brand-lockup">
+          <div className="login-brand-logo">
+            <img src="/pel-logo-dark.png" alt="Premier Explosives Limited" />
           </div>
-          <h2 className="text-3xl font-bold text-gray-900">Welcome</h2>
-          <p className="mt-2 text-gray-600">Please login to your account</p>
         </div>
-        
-        <form className="mt-8 space-y-6" onSubmit={handleLogin}>
-          <div className="space-y-4">
-            <Input
-              type="text"
-              placeholder="Username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="h-12"
-              required
-              disabled={isLoading}
-            />
-            <Input
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="h-12"
-              required
-              disabled={isLoading}
-            />
-          </div>
-          
-          <Button
-            type="submit"
-            className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-medium"
-            disabled={isLoading}
-          >
-            {isLoading ? "Signing In..." : "SIGN IN"}
-          </Button>
-          
-          <div className="text-center">
-            <a href="#" className="text-gray-600 hover:text-gray-800">
-              Forgot password?
-            </a>
-          </div>
-        </form>
-      </div>
+        <div className="login-brand-copy">
+          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-red-200">Operations workspace</p>
+          <h1>Recognize the work.<br />Reward the impact.</h1>
+          <p>One secure workspace for production incentives, workforce records, and payroll reporting.</p>
+        </div>
+        <div className="login-brand-footer">
+          <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> Secure team access</span>
+          <span>Premier Explosives Limited</span>
+        </div>
+      </section>
+
+      <section className="login-form-panel">
+        <div className="login-form-card">
+          <p className="page-eyebrow">Welcome back</p>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-950">Sign in to your account</h2>
+          <p className="mt-2 text-sm text-slate-500">Enter your credentials to continue to the portal.</p>
+
+          <form className="mt-8 space-y-5" onSubmit={handleLogin}>
+            <div className="space-y-4">
+              <div>
+                <label htmlFor="username" className="mb-2 block text-sm font-medium text-slate-700">Username</label>
+                <Input
+                  id="username"
+                  type="text"
+                  placeholder="Enter your username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="h-12"
+                  autoComplete="username"
+                  required
+                  disabled={isLoading}
+                />
+              </div>
+              <div>
+                <label htmlFor="password" className="mb-2 block text-sm font-medium text-slate-700">Password</label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="h-12"
+                  autoComplete="current-password"
+                  required
+                  disabled={isLoading}
+                />
+              </div>
+            </div>
+
+            <Button type="submit" className="h-12 w-full gap-2" disabled={isLoading}>
+              {isLoading ? "Signing in..." : "Sign in"}
+              {!isLoading && <ArrowRight className="h-4 w-4" />}
+            </Button>
+          </form>
+
+          <p className="mt-6 border-t border-slate-100 pt-5 text-center text-xs leading-5 text-slate-500">
+            Need an account or password reset? Contact your system administrator.
+          </p>
+        </div>
+        <p className="mt-8 text-center text-xs text-slate-400">© {new Date().getFullYear()} Premier Explosives Limited</p>
+      </section>
     </div>
   );
 };

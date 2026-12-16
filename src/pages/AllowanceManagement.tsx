@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -28,6 +28,7 @@ import { Plus, Edit } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import AllowanceForm from '@/components/AllowanceForm';
 import { API_CONFIG } from '@/config/api';
+import PageHeader from '@/components/PageHeader';
 
 interface Allowance {
   _id: string;
@@ -144,25 +145,24 @@ const AllowanceManagement = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="page-shell">
+      <PageHeader
+        eyebrow="Master data"
+        title="Allowance rules"
+        description="Configure allowance amounts by shift for employee records."
+        actions={<Button onClick={handleAddAllowance}><Plus className="h-4 w-4" />Add allowance</Button>}
+      />
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-2xl font-bold">Allowance Management</CardTitle>
-          <Button onClick={handleAddAllowance} className="bg-blue-600 hover:bg-blue-700">
-            <Plus className="h-4 w-4 mr-2" />
-            ADD
-          </Button>
-        </CardHeader>
-        <CardContent>
-          <div className="border rounded-lg">
+        <CardContent className="p-5 sm:p-6">
+          <div className="table-frame">
             <Table>
               <TableHeader>
-                <TableRow className="bg-gray-800 text-white">
-                  <TableHead className="text-white font-bold">#</TableHead>
-                  <TableHead className="text-white font-bold">Allowance</TableHead>
-                  <TableHead className="text-white font-bold">Shift</TableHead>
-                  <TableHead className="text-white font-bold">Amount</TableHead>
-                  <TableHead className="text-white font-bold">Actions</TableHead>
+                <TableRow>
+                  <TableHead>#</TableHead>
+                  <TableHead>Allowance</TableHead>
+                  <TableHead>Shift</TableHead>
+                  <TableHead>Amount</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -180,7 +180,7 @@ const AllowanceManagement = () => {
                   </TableRow>
                 ) : (
                   allowances.map((allowance, index) => (
-                    <TableRow key={allowance._id} className={index % 2 === 1 ? "bg-red-50" : ""}>
+                    <TableRow key={allowance._id}>
                       <TableCell className="font-medium">{(currentPage - 1) * ITEMS_PER_PAGE + index + 1}</TableCell>
                       <TableCell className="font-medium">{allowance.allowence}</TableCell>
                       <TableCell>{allowance.shift}</TableCell>
@@ -189,7 +189,6 @@ const AllowanceManagement = () => {
                         <Button
                           size="sm"
                           onClick={() => handleEditAllowance(allowance)}
-                          className="bg-orange-500 hover:bg-orange-600"
                         >
                           <Edit className="h-4 w-4 mr-1" />
                           EDIT

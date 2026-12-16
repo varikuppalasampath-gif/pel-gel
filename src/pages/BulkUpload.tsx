@@ -6,14 +6,26 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { Upload, Download } from 'lucide-react';
 import { API_ENDPOINTS } from '@/config/api';
+import { downloadStyledSpreadsheet } from '@/lib/spreadsheet';
+import PageHeader from '@/components/PageHeader';
+
+type MasterTemplateType = 'building' | 'norms' | 'allowance' | 'employee';
+
+const templateContents: Record<MasterTemplateType, string> = {
+  building: 'buildingId,buildingName,buildingCode,description,startDate,endDate\nB001,Sample Building,SB01,Sample building description,2024-01-01,2024-12-31\nB002,Test Building,TB02,Test building description,2024-01-01,2024-12-31',
+  allowance: 'allowence,shift,amount\nOvertime Allowance,Day Shift,500\nNight Allowance,Night Shift,750\nWeekend Allowance,Weekend Shift,600\nHoliday Allowance,Holiday Shift,1000',
+  employee: 'title,firstName,lastName,fullName,email,designation,department,role,cader,empCode,pfNo,basic,fda,newVda,splPay,hra,ca,sa,ea,serAllow,linkMaintQcStoresAllow,seniorityAllow,stdGrossTotal,totalGrossWithCantAb,uanNumber,soWo,dateOfBirth,joiningDate,lastDate,dateOfProbation,accountNumber,ifsc,bankName,branchName,accountHolderName\nMr,John,Doe,John Doe,john.doe@company.com,Software Engineer,IT,Developer,Grade A,EMP001,PF12345,50000,5000,3000,2000,8000,1500,1000,2500,3000,1200,800,75000,78000,UAN123456789,SO001,1990-01-15,2020-01-01,2030-12-31,2020-07-01,1234567890,SBIN0001234,State Bank of India,Main Branch,John Doe\nMs,Jane,Smith,Jane Smith,jane.smith@company.com,Project Manager,IT,Manager,Grade B,EMP002,PF67890,70000,7000,4000,3000,12000,2000,1500,3500,4000,1800,1200,105000,108000,UAN987654321,SO002,1985-05-20,2018-03-15,2030-12-31,2018-09-15,9876543210,HDFC0002345,HDFC Bank,Corporate Branch,Jane Smith',
+  norms: 'buildingId,productionNature,productionType,productionCode,manpower,norms,description,startDate,endDate,incentives.0.min,incentives.0.max,incentives.0.each,incentives.0.amount,incentives.0.additionalValues,incentives.1.min,incentives.1.max,incentives.1.each,incentives.1.amount,incentives.1.additionalValues\nB001,Manufacturing,Type A,PC001,10,100,Sample production norm,2024-01-01,2024-12-31,50,100,5,500,true,101,200,10,1000,false\nB002,Assembly,Type B,PC002,15,150,Assembly production norm,2024-01-01,2024-12-31,75,150,7,750,false,151,300,15,1500,true',
+};
 
 const BulkUpload = () => {
   const { toast } = useToast();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [masterType, setMasterType] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false);
 
-  const masterTypes = [
+  const masterTypes: { value: MasterTemplateType; label: string }[] = [
     { value: 'building', label: 'Building Master' },
     { value: 'norms', label: 'Norms Master' },
     { value: 'allowance', label: 'Allowance Master' },
@@ -136,102 +148,71 @@ const BulkUpload = () => {
     }
   };
 
-  const downloadBuildingTemplate = () => {
-    const csvContent = 'buildingId,buildingName,buildingCode,description,startDate,endDate\nB001,Sample Building,SB01,Sample building description,2024-01-01,2024-12-31\nB002,Test Building,TB02,Test building description,2024-01-01,2024-12-31';
-    
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', 'building_master_template.csv');
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    
-    toast({
-      title: "Template downloaded",
-      description: "Building master template has been downloaded successfully."
-    });
-  };
+  const downloadTemplate = async (type: MasterTemplateType, format: 'csv' | 'xlsx') => {
+    const csvContent = templateContents[type];
+    const rows = csvContent.split(/\r?\n/).map((row) => row.split(','));
+    const [columns, ...data] = rows;
+    const filename = `${type}_master_template`;
 
-  const downloadAllowanceTemplate = () => {
-    const csvContent = 'allowence,shift,amount\nOvertime Allowance,Day Shift,500\nNight Allowance,Night Shift,750\nWeekend Allowance,Weekend Shift,600\nHoliday Allowance,Holiday Shift,1000';
-    
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', 'allowance_master_template.csv');
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    
-    toast({
-      title: "Template downloaded",
-      description: "Allowance master template has been downloaded successfully."
-    });
-  };
-
-  const downloadEmployeeTemplate = () => {
-    const csvContent = 'title,firstName,lastName,fullName,email,designation,department,role,cader,empCode,pfNo,basic,fda,newVda,splPay,hra,ca,sa,ea,serAllow,linkMaintQcStoresAllow,seniorityAllow,stdGrossTotal,totalGrossWithCantAb,uanNumber,soWo,dateOfBirth,joiningDate,lastDate,dateOfProbation,accountNumber,ifsc,bankName,branchName,accountHolderName\nMr,John,Doe,John Doe,john.doe@company.com,Software Engineer,IT,Developer,Grade A,EMP001,PF12345,50000,5000,3000,2000,8000,1500,1000,2500,3000,1200,800,75000,78000,UAN123456789,SO001,1990-01-15,2020-01-01,2030-12-31,2020-07-01,1234567890,SBIN0001234,State Bank of India,Main Branch,John Doe\nMs,Jane,Smith,Jane Smith,jane.smith@company.com,Project Manager,IT,Manager,Grade B,EMP002,PF67890,70000,7000,4000,3000,12000,2000,1500,3500,4000,1800,1200,105000,108000,UAN987654321,SO002,1985-05-20,2018-03-15,2030-12-31,2018-09-15,9876543210,HDFC0002345,HDFC Bank,Corporate Branch,Jane Smith';
-    
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', 'employee_master_template.csv');
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    
-    toast({
-      title: "Template downloaded",
-      description: "Employee master template has been downloaded successfully."
-    });
-  };
-
-  const downloadNormsTemplate = () => {
-    const csvContent = 'buildingId,productionNature,productionType,productionCode,manpower,norms,description,startDate,endDate,incentives.0.min,incentives.0.max,incentives.0.each,incentives.0.amount,incentives.0.additionalValues,incentives.1.min,incentives.1.max,incentives.1.each,incentives.1.amount,incentives.1.additionalValues\nB001,Manufacturing,Type A,PC001,10,100,Sample production norm,2024-01-01,2024-12-31,50,100,5,500,true,101,200,10,1000,false\nB002,Assembly,Type B,PC002,15,150,Assembly production norm,2024-01-01,2024-12-31,75,150,7,750,false,151,300,15,1500,true';
-    
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', 'norms_master_template.csv');
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    
-    toast({
-      title: "Template downloaded",
-      description: "Norms master template has been downloaded successfully."
-    });
-  };
-
-  const downloadTemplate = (type: string) => {
-    if (type === 'Building Master') {
-      downloadBuildingTemplate();
-    } else if (type === 'Allowance Master') {
-      downloadAllowanceTemplate();
-    } else if (type === 'Employee Master') {
-      downloadEmployeeTemplate();
-    } else if (type === 'Norms Master') {
-      downloadNormsTemplate();
-    } else {
+    if (format === 'csv') {
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(
+        new Blob([`\uFEFF${csvContent.replace(/\n/g, '\r\n')}`], { type: 'text/csv;charset=utf-8;' })
+      );
+      link.href = url;
+      link.download = `${filename}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       toast({
-        title: "Template download",
-        description: `Downloading template for ${type}...`
+        title: "CSV template downloaded",
+        description: "CSV files are plain text; use the Excel template for colored headers.",
       });
+      return;
+    }
+
+    const authToken = sessionStorage.getItem('authToken');
+    if (!authToken) {
+      toast({
+        title: "Authentication Error",
+        description: "Please login again to download the Excel template.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsDownloadingTemplate(true);
+    try {
+      await downloadStyledSpreadsheet(authToken, {
+        filename,
+        worksheetName: `${type} master`,
+        columns,
+        rows: data,
+      });
+      toast({
+        title: "Excel template downloaded",
+        description: "The template includes a colored header row and can be uploaded as an .xlsx file.",
+      });
+    } catch (error) {
+      console.error("Template download error:", error);
+      toast({
+        title: "Download failed",
+        description: "Unable to generate the Excel template.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsDownloadingTemplate(false);
     }
   };
 
   return (
-    <div className="p-6">
-      <h1 className="text-3xl font-bold mb-6">Bulk Upload</h1>
+    <div className="page-shell">
+      <PageHeader
+        eyebrow="Data tools"
+        title="Bulk upload"
+        description="Import master records from a template, or download a current template to prepare data."
+      />
       
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
@@ -259,7 +240,7 @@ const BulkUpload = () => {
               <label className="block text-sm font-medium mb-2">Select File</label>
               <Input
                 type="file"
-                accept=".xlsx,.xls,.csv"
+                accept=".xlsx,.csv"
                 onChange={handleFileSelect}
                 className="cursor-pointer"
                 disabled={isUploading}
@@ -288,19 +269,27 @@ const BulkUpload = () => {
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-sm text-gray-600 mb-4">
-              Download the appropriate template file before uploading your data.
+              Excel templates have colored headers and can be uploaded directly. CSV templates remain available as plain-text alternatives.
             </p>
             {masterTypes.map(type => (
-              <Button
-                key={type.value}
-                variant="outline"
-                className="w-full justify-start"
-                onClick={() => downloadTemplate(type.label)}
-                disabled={isUploading}
-              >
-                <Download className="mr-2 h-4 w-4" />
-                Download {type.label} Template
-              </Button>
+              <div key={type.value} className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 text-sm font-medium">{type.label}</span>
+                <Button
+                  variant="outline"
+                  onClick={() => downloadTemplate(type.value, 'xlsx')}
+                  disabled={isUploading || isDownloadingTemplate}
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  Excel
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => downloadTemplate(type.value, 'csv')}
+                  disabled={isUploading || isDownloadingTemplate}
+                >
+                  CSV
+                </Button>
+              </div>
             ))}
           </CardContent>
         </Card>
@@ -311,17 +300,17 @@ const BulkUpload = () => {
           <CardTitle>Upload Guidelines</CardTitle>
         </CardHeader>
         <CardContent>
-          <ul className="list-disc list-inside space-y-2 text-sm text-gray-600">
-            <li>File formats supported: Excel (.xlsx, .xls) and CSV (.csv)</li>
-            <li>Maximum file size: 10MB</li>
-            <li>Please use the provided templates to ensure data compatibility</li>
-            <li>Duplicate entries will be skipped during upload</li>
-            <li>Invalid data rows will be reported after upload completion</li>
-            <li>Employee Master uploads use the dedicated employeeUpload API</li>
-            <li>Building Master uploads use the masterDataUpload API with type parameter</li>
-            <li>Allowance Master uploads use the AllowenceDataUpload API</li>
-            <li><strong>Building Master Template includes:</strong> buildingId, buildingName, buildingCode, description, startDate, endDate</li>
-            <li><strong>Allowance Master Template includes:</strong> allowence, shift, amount</li>
+          <ul className="grid grid-cols-1 gap-3 text-sm text-slate-600 lg:grid-cols-2">
+            <li className="rounded-lg bg-slate-50 p-3">File formats supported: Excel (.xlsx) and CSV (.csv)</li>
+            <li className="rounded-lg bg-slate-50 p-3">Maximum file size: 10MB</li>
+            <li className="rounded-lg bg-slate-50 p-3">Use the provided templates to ensure data compatibility.</li>
+            <li className="rounded-lg bg-slate-50 p-3">Duplicate entries will be skipped during upload.</li>
+            <li className="rounded-lg bg-slate-50 p-3">Invalid data rows will be reported after upload completion.</li>
+            <li className="rounded-lg bg-slate-50 p-3">Employee Master uses the dedicated employee upload endpoint.</li>
+            <li className="rounded-lg bg-slate-50 p-3">Building Master uses the building upload endpoint.</li>
+            <li className="rounded-lg bg-slate-50 p-3">Allowance Master uses the allowance upload endpoint.</li>
+            <li className="rounded-lg bg-slate-50 p-3"><strong>Building template:</strong> building ID, name, code, description, and effective dates.</li>
+            <li className="rounded-lg bg-slate-50 p-3"><strong>Allowance template:</strong> allowance name, shift, and amount.</li>
           </ul>
         </CardContent>
       </Card>

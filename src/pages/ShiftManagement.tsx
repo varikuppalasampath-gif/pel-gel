@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -19,6 +19,7 @@ import { Plus, Edit } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import ShiftForm from '@/components/ShiftForm';
 import { API_CONFIG } from '@/config/api';
+import PageHeader from '@/components/PageHeader';
 
 interface Shift {
   _id: string;
@@ -99,26 +100,25 @@ const ShiftManagement = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="page-shell">
+      <PageHeader
+        eyebrow="Master data"
+        title="Production shifts"
+        description="Maintain shift timing and hours used in production records."
+        actions={<Button onClick={handleAddShift}><Plus className="h-4 w-4" />Add shift</Button>}
+      />
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-2xl font-bold">Production Shifts</CardTitle>
-          <Button onClick={handleAddShift} className="bg-blue-600 hover:bg-blue-700">
-            <Plus className="h-4 w-4 mr-2" />
-            ADD
-          </Button>
-        </CardHeader>
-        <CardContent>
-          <div className="border rounded-lg">
+        <CardContent className="p-5 sm:p-6">
+          <div className="table-frame">
             <Table>
               <TableHeader>
-                <TableRow className="bg-gray-800 text-white">
-                  <TableHead className="text-white font-bold">#</TableHead>
-                  <TableHead className="text-white font-bold">Production Shift</TableHead>
-                  <TableHead className="text-white font-bold">Shift Hrs</TableHead>
-                  <TableHead className="text-white font-bold">Shift Start</TableHead>
-                  <TableHead className="text-white font-bold">Shift End</TableHead>
-                  <TableHead className="text-white font-bold">Actions</TableHead>
+                <TableRow>
+                  <TableHead>#</TableHead>
+                  <TableHead>Production Shift</TableHead>
+                  <TableHead>Shift Hrs</TableHead>
+                  <TableHead>Shift Start</TableHead>
+                  <TableHead>Shift End</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -136,7 +136,7 @@ const ShiftManagement = () => {
                   </TableRow>
                 ) : (
                   shifts.map((shift, index) => (
-                    <TableRow key={shift._id} className={index % 2 === 1 ? "bg-red-50" : ""}>
+                    <TableRow key={shift._id}>
                       <TableCell className="font-medium">{index + 1}</TableCell>
                       <TableCell className="font-medium">{shift.shiftName}</TableCell>
                       <TableCell>{shift.shiftHrs}</TableCell>
@@ -146,7 +146,6 @@ const ShiftManagement = () => {
                         <Button
                           size="sm"
                           onClick={() => handleEditShift(shift)}
-                          className="bg-orange-500 hover:bg-orange-600"
                         >
                           <Edit className="h-4 w-4 mr-1" />
                           EDIT

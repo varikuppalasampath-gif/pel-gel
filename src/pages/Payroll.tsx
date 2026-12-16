@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import {
   Table,
@@ -21,6 +21,8 @@ import { Calendar, Search, Download } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { API_CONFIG } from '@/config/api';
+import { downloadStyledSpreadsheet } from '@/lib/spreadsheet';
+import PageHeader from '@/components/PageHeader';
 
 interface PayrollRecord {
   employeeId: string;
@@ -41,6 +43,7 @@ const Payroll = () => {
   const [toDateOpen, setToDateOpen] = useState(false);
   const [payrollRecords, setPayrollRecords] = useState<PayrollRecord[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isExportingExcel, setIsExportingExcel] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const recordsPerPage = 10;
   const { toast } = useToast();
@@ -157,6 +160,24 @@ const Payroll = () => {
     }
   };
 
+  const getPayrollExportData = () => {
+    const columns = ['Employee ID', 'Employee Name', 'Building', 'Nature', 'Production Date', 'Worked Hrs', 'Shift Hrs', 'Amount', 'Type'];
+    const rows = payrollRecords.map((record) => [
+      record.employeeId,
+      record.employeeName,
+      record.buildingName,
+      record.natureName,
+      record.productionDate,
+      record.workedHrs,
+      record.shiftHrs,
+      record.amount.toFixed(2),
+      record.type,
+    ]);
+    const totalAmount = payrollRecords.reduce((sum, record) => sum + record.amount, 0);
+    rows.push(['', '', '', '', '', '', 'TOTAL', totalAmount.toFixed(2), '']);
+    return { columns, rows };
+  };
+
   const downloadCSV = () => {
     if (payrollRecords.length === 0) {
       toast({
@@ -167,46 +188,70 @@ const Payroll = () => {
       return;
     }
 
-    // Create CSV content
-    const headers = ['Employee ID', 'Employee Name', 'Building', 'Nature', 'Production Date', 'Worked Hrs', 'Shift Hrs', 'Amount', 'Type'];
-    const csvRows = [headers.join(',')];
-
-    payrollRecords.forEach(record => {
-      const row = [
-        record.employeeId,
-        `"${record.employeeName}"`,
-        `"${record.buildingName}"`,
-        `"${record.natureName}"`,
-        record.productionDate,
-        record.workedHrs,
-        record.shiftHrs,
-        record.amount.toFixed(2),
-        record.type,
-      ];
-      csvRows.push(row.join(','));
-    });
-
-    // Add totals row
-    const totalAmount = payrollRecords.reduce((sum, r) => sum + r.amount, 0);
-    csvRows.push(['', '', '', '', '', '', 'TOTAL', totalAmount.toFixed(2), ''].join(','));
-
-    const csvContent = csvRows.join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
+    const { columns, rows } = getPayrollExportData();
+    const escapeCell = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
+    const csvContent = [columns, ...rows]
+      .map((row) => row.map(escapeCell).join(','))
+      .join('\r\n');
+    const blob = new Blob([`\uFEFF${csvContent}`], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
-    
-    const filename = `payroll_report_${format(fromDate!, 'yyyy-MM-dd')}_to_${format(toDate!, 'yyyy-MM-dd')}.csv`;
-    link.setAttribute('href', url);
-    link.setAttribute('download', filename);
-    link.style.visibility = 'hidden';
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `payroll_report_${format(fromDate!, 'yyyy-MM-dd')}_to_${format(toDate!, 'yyyy-MM-dd')}.csv`;
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     toast({
       title: "Success",
-      description: "Payroll report downloaded successfully",
+      description: "Payroll CSV downloaded. CSV files do not support header colors; use Excel for the styled version.",
     });
+  };
+
+  const downloadExcel = async () => {
+    if (payrollRecords.length === 0) {
+      toast({
+        variant: "destructive",
+        title: "No Data",
+        description: "No payroll data to download",
+      });
+      return;
+    }
+
+    const authToken = sessionStorage.getItem('authToken');
+    if (!authToken) {
+      toast({
+        variant: "destructive",
+        title: "Authentication Error",
+        description: "Please login again to download the Excel report.",
+      });
+      return;
+    }
+
+    setIsExportingExcel(true);
+    try {
+      const { columns, rows } = getPayrollExportData();
+      await downloadStyledSpreadsheet(authToken, {
+        filename: `payroll_report_${format(fromDate!, 'yyyy-MM-dd')}_to_${format(toDate!, 'yyyy-MM-dd')}`,
+        worksheetName: 'Payroll Report',
+        columns,
+        rows,
+      });
+      toast({
+        title: "Success",
+        description: "Styled payroll Excel report downloaded successfully.",
+      });
+    } catch (error) {
+      console.error("Payroll Excel export error:", error);
+      toast({
+        variant: "destructive",
+        title: "Export failed",
+        description: "Unable to generate the payroll Excel report.",
+      });
+    } finally {
+      setIsExportingExcel(false);
+    }
   };
 
   const calculateTotals = () => {
@@ -233,17 +278,16 @@ const Payroll = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="page-shell">
+      <PageHeader
+        eyebrow="Compensation"
+        title="Payroll management"
+        description="Review allowance and incentive totals across a selected date range."
+      />
       <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold flex items-center gap-2">
-            <Calendar className="h-6 w-6" />
-            Payroll Management
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="p-5 sm:p-6">
           {/* Filter Controls */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 p-4 bg-gray-50 rounded-lg">
+          <div className="app-panel mb-6 grid grid-cols-1 gap-4 md:grid-cols-5">
             <div>
               <Label htmlFor="fromDate">From Date</Label>
               <Popover open={fromDateOpen} onOpenChange={setFromDateOpen}>
@@ -306,7 +350,7 @@ const Payroll = () => {
               <Button 
                 onClick={handleSearch}
                 disabled={isLoading}
-                className="bg-blue-600 hover:bg-blue-700 w-full"
+                className="w-full"
               >
                 <Search className="h-4 w-4 mr-2" />
                 {isLoading ? 'Searching...' : 'Generate Report'}
@@ -316,18 +360,28 @@ const Payroll = () => {
               <Button 
                 onClick={downloadCSV}
                 disabled={payrollRecords.length === 0}
-                className="bg-green-600 hover:bg-green-700 w-full"
+                className="w-full"
               >
                 <Download className="h-4 w-4 mr-2" />
                 Download CSV
+              </Button>
+            </div>
+            <div className="flex items-end">
+              <Button
+                onClick={downloadExcel}
+                disabled={payrollRecords.length === 0 || isExportingExcel}
+                className="w-full"
+              >
+                <Download className="h-4 w-4 mr-2" />
+                {isExportingExcel ? 'Preparing Excel...' : 'Download Excel'}
               </Button>
             </div>
           </div>
 
           {/* Results Summary */}
           {payrollRecords.length > 0 && (
-            <div className="mb-4 p-4 bg-green-50 rounded-lg border border-green-200">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="mb-5 rounded-xl border border-emerald-100 bg-emerald-50/60 p-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
                 <div>
                   <span className="text-green-800 font-medium block">Total Employees</span>
                   <span className="text-green-900 font-bold text-xl">{payrollRecords.length}</span>
@@ -349,20 +403,20 @@ const Payroll = () => {
           )}
 
           {/* Payroll Table */}
-          <div className="border rounded-lg">
+          <div className="table-frame">
             <Table>
               <TableHeader>
-                <TableRow className="bg-gray-800 text-white">
-                  <TableHead className="text-white font-bold">#</TableHead>
-                  <TableHead className="text-white font-bold">Employee ID</TableHead>
-                  <TableHead className="text-white font-bold">Employee Name</TableHead>
-                  <TableHead className="text-white font-bold">Building</TableHead>
-                  <TableHead className="text-white font-bold">Nature</TableHead>
-                  <TableHead className="text-white font-bold">Production Date</TableHead>
-                  <TableHead className="text-white font-bold">Worked Hrs</TableHead>
-                  <TableHead className="text-white font-bold">Shift Hrs</TableHead>
-                  <TableHead className="text-white font-bold">Amount</TableHead>
-                  <TableHead className="text-white font-bold">Type</TableHead>
+                <TableRow>
+                  <TableHead>#</TableHead>
+                  <TableHead>Employee ID</TableHead>
+                  <TableHead>Employee Name</TableHead>
+                  <TableHead>Building</TableHead>
+                  <TableHead>Nature</TableHead>
+                  <TableHead>Production Date</TableHead>
+                  <TableHead>Worked Hrs</TableHead>
+                  <TableHead>Shift Hrs</TableHead>
+                  <TableHead>Amount</TableHead>
+                  <TableHead>Type</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -381,7 +435,7 @@ const Payroll = () => {
                 ) : (
                   <>
                     {currentRecords.map((record, index) => (
-                      <TableRow key={`${record.employeeId}-${index}`} className={index % 2 === 1 ? "bg-red-50" : ""}>
+                      <TableRow key={`${record.employeeId}-${index}`}>
                         <TableCell className="font-medium">{startIndex + index + 1}</TableCell>
                         <TableCell className="font-medium">{record.employeeId}</TableCell>
                         <TableCell>{record.employeeName}</TableCell>
@@ -395,9 +449,9 @@ const Payroll = () => {
                       </TableRow>
                     ))}
                     {/* Totals Row */}
-                    <TableRow className="bg-gray-800 text-white font-bold">
-                      <TableCell colSpan={8} className="text-white font-bold text-right">TOTAL</TableCell>
-                      <TableCell className="text-white font-bold">₹{(totals.totalAllowance + totals.totalIncentive).toFixed(2)}</TableCell>
+                    <TableRow className="bg-slate-50 font-bold">
+                      <TableCell colSpan={8} className="text-right font-bold text-slate-700">TOTAL</TableCell>
+                      <TableCell className="font-bold text-slate-900">₹{(totals.totalAllowance + totals.totalIncentive).toFixed(2)}</TableCell>
                       <TableCell></TableCell>
                     </TableRow>
                   </>
@@ -427,7 +481,6 @@ const Payroll = () => {
                     variant={currentPage === page ? "default" : "outline"}
                     size="sm"
                     onClick={() => handlePageChange(page)}
-                    className={currentPage === page ? "bg-blue-600 hover:bg-blue-700" : ""}
                   >
                     {page}
                   </Button>

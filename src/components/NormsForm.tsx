@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/components/ui/use-toast';
 import { API_CONFIG } from '@/config/api';
 import { Plus, Minus } from 'lucide-react';
+import { getTodayDateInputValue } from '@/lib/utils';
 
 interface Building {
   _id: string;
@@ -480,6 +481,7 @@ const NormsForm: React.FC<NormsFormProps> = ({ norm, onSave, onCancel }) => {
             id="startDate"
             name="startDate"
             type="date"
+            max={getTodayDateInputValue()}
             value={formData.startDate}
             onChange={handleInputChange}
             required
@@ -491,6 +493,7 @@ const NormsForm: React.FC<NormsFormProps> = ({ norm, onSave, onCancel }) => {
             id="endDate"
             name="endDate"
             type="date"
+            max={getTodayDateInputValue()}
             value={formData.endDate}
             onChange={handleInputChange}
             required

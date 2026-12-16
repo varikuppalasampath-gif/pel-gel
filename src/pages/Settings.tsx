@@ -6,6 +6,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import PageHeader from '@/components/PageHeader';
 
 const Settings = () => {
   const { toast } = useToast();
@@ -71,8 +72,13 @@ const Settings = () => {
   };
 
   return (
-    <div className="p-6">
-      <h1 className="text-3xl font-bold mb-6">Settings</h1>
+    <div className="page-shell">
+      <PageHeader
+        eyebrow="Administration"
+        title="Settings"
+        description="Configure role access and operational defaults for your workspace."
+        actions={<Button onClick={saveSettings}>Save changes</Button>}
+      />
       
       <Tabs defaultValue="general" className="w-full">
         <TabsList className="grid w-full grid-cols-4">
@@ -173,11 +179,6 @@ const Settings = () => {
         </TabsContent>
       </Tabs>
       
-      <div className="mt-6">
-        <Button onClick={saveSettings} className="bg-blue-600 hover:bg-blue-700">
-          Save Settings
-        </Button>
-      </div>
     </div>
   );
 };

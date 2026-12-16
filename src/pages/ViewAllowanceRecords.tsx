@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -26,10 +26,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { Calendar, Search, CalendarIcon } from 'lucide-react';
+import { Search, CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { API_ENDPOINTS, API_CONFIG } from '@/config/api';
+import PageHeader from '@/components/PageHeader';
 
 interface AllowanceRecord {
   _id: string;
@@ -247,17 +248,16 @@ const ViewAllowanceRecords = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="page-shell">
+      <PageHeader
+        eyebrow="Incentives"
+        title="Record explorer"
+        description="Filter allowance and production incentive records by date, building, and shift."
+      />
       <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold flex items-center gap-2">
-            <Calendar className="h-6 w-6" />
-            View {recordType === 'allowance' ? 'Allowance' : 'Incentive'} Records
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="p-5 sm:p-6">
           {/* Filter Controls */}
-          <div className="grid grid-cols-1 md:grid-cols-6 gap-4 mb-6 p-4 bg-gray-50 rounded-lg">
+          <div className="app-panel mb-6 grid grid-cols-1 gap-4 md:grid-cols-3 xl:grid-cols-6">
             <div>
               <Label htmlFor="recordType">Record Type</Label>
               <Select value={recordType} onValueChange={(value: 'allowance' | 'incentive') => setRecordType(value)}>
@@ -364,7 +364,7 @@ const ViewAllowanceRecords = () => {
               <Button 
                 onClick={handleSearch}
                 disabled={isLoading}
-                className="bg-blue-600 hover:bg-blue-700 w-full"
+                className="w-full"
               >
                 <Search className="h-4 w-4 mr-2" />
                 {isLoading ? 'Searching...' : 'Search Records'}
@@ -374,7 +374,7 @@ const ViewAllowanceRecords = () => {
 
           {/* Results Summary */}
           {records.length > 0 && (
-            <div className="mb-4 p-3 bg-green-50 rounded-lg border border-green-200">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50/60 p-4">
               <div className="flex justify-between items-center">
                 <span className="text-green-800 font-medium">
                   Total Records: {records.length}
@@ -387,27 +387,27 @@ const ViewAllowanceRecords = () => {
           )}
 
           {/* Records Table */}
-          <div className="border rounded-lg">
+          <div className="table-frame">
             <Table>
               <TableHeader>
-                <TableRow className="bg-gray-800 text-white">
-                  <TableHead className="text-white font-bold">#</TableHead>
-                  <TableHead className="text-white font-bold">Employee ID</TableHead>
-                  <TableHead className="text-white font-bold">Employee Name</TableHead>
+                <TableRow>
+                  <TableHead>#</TableHead>
+                  <TableHead>Employee ID</TableHead>
+                  <TableHead>Employee Name</TableHead>
                   {recordType === 'allowance' ? (
                     <>
-                      <TableHead className="text-white font-bold">Allowance Type</TableHead>
-                      <TableHead className="text-white font-bold">Amount</TableHead>
-                      <TableHead className="text-white font-bold">Date</TableHead>
-                      <TableHead className="text-white font-bold">Shift</TableHead>
+                      <TableHead>Allowance Type</TableHead>
+                      <TableHead>Amount</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead>Shift</TableHead>
                     </>
                   ) : (
                     <>
-                      <TableHead className="text-white font-bold">Building</TableHead>
-                      <TableHead className="text-white font-bold">Incentive Amount</TableHead>
-                      <TableHead className="text-white font-bold">Date</TableHead>
-                      <TableHead className="text-white font-bold">Shift</TableHead>
-                      <TableHead className="text-white font-bold">Norms</TableHead>
+                      <TableHead>Building</TableHead>
+                      <TableHead>Incentive Amount</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead>Shift</TableHead>
+                      <TableHead>Norms</TableHead>
                     </>
                   )}
                 </TableRow>
@@ -427,7 +427,7 @@ const ViewAllowanceRecords = () => {
                   </TableRow>
                 ) : (
                   records.map((record, index) => (
-                    <TableRow key={record._id} className={index % 2 === 1 ? "bg-red-50" : ""}>
+                    <TableRow key={record._id}>
                       <TableCell className="font-medium">{index + 1}</TableCell>
                       <TableCell className="font-medium">{record.employeeId}</TableCell>
                       <TableCell>{record.employeeName}</TableCell>

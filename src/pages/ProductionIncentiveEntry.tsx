@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -29,6 +29,7 @@ import { Calendar as CalendarIcon, Search, Plus, Trash2, ChevronLeft, ChevronRig
 import { cn } from '@/lib/utils';
 import { useToast } from '@/components/ui/use-toast';
 import { API_CONFIG } from '@/config/api';
+import PageHeader from '@/components/PageHeader';
 import {
   Pagination,
   PaginationContent,
@@ -805,6 +806,15 @@ const ProductionIncentiveEntry = () => {
       return;
     }
 
+    if (selectedCustomers.length === 0) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Search for and add at least one employee before submitting",
+      });
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -925,6 +935,12 @@ const ProductionIncentiveEntry = () => {
     }
   }, [selectedCustomers.length, currentPage, totalPages]);
 
+  const missingSetupItems = [
+    ...(buildings.length === 0 ? ['production buildings'] : []),
+    ...(natures.length === 0 ? ['production natures'] : []),
+    ...(shifts.length === 0 ? ['production shifts'] : []),
+  ];
+
   useEffect(() => {
     const loadData = async () => {
       setIsLoading(true);
@@ -942,13 +958,29 @@ const ProductionIncentiveEntry = () => {
   }, []);
 
   return (
-    <div className="p-6">
+    <div className="page-shell">
+      <PageHeader
+        eyebrow="Incentives"
+        title="Production incentive entry"
+        description="Record production details, select employees, and review calculated incentives before submitting."
+      />
       <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold">Incentive Entry</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-4 gap-6 mb-6">
+        <CardContent className="space-y-6 p-5 sm:p-7">
+          {!isLoading && missingSetupItems.length > 0 && (
+            <div role="status" className="mb-6 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+              <p className="font-semibold">Setup required before incentive entry</p>
+              <p className="mt-1">
+                Add {missingSetupItems.join(', ')} in Incentive Master. Employee records must also be available in Employee Master.
+              </p>
+            </div>
+          )}
+
+          <section aria-labelledby="production-details-heading">
+            <div className="mb-4">
+              <h2 id="production-details-heading" className="text-sm font-semibold text-slate-900">Production details</h2>
+              <p className="mt-1 text-xs text-slate-500">Choose the date, site, production type, and shift.</p>
+            </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {/* Production Date */}
             <div className="space-y-2">
               <Label>Production Date</Label>
@@ -1036,7 +1068,7 @@ const ProductionIncentiveEntry = () => {
           </div>
 
           {/* Second Row - Editable fields */}
-          <div className="grid grid-cols-6 gap-6 mb-6">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
             <div className="space-y-2">
               <Label>Production Type</Label>
               <Input value={productionType} readOnly className="bg-gray-50" />
@@ -1109,10 +1141,16 @@ const ProductionIncentiveEntry = () => {
               </div>
             )}
           </div>
+          </section>
 
           {/* Search Employee */}
-          <div className="space-y-2 mb-6">
-            <Label>Search Employee</Label>
+          <section aria-labelledby="employee-search-heading" className="border-t border-slate-100 pt-6">
+          <div className="mb-4">
+            <h2 id="employee-search-heading" className="text-sm font-semibold text-slate-900">Add employees</h2>
+            <p className="mt-1 text-xs text-slate-500">Search by employee code and review selected employees below.</p>
+          </div>
+          <div className="space-y-2">
+            <Label>Search employee</Label>
             <div className="relative">
               <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
               <Input
@@ -1157,7 +1195,7 @@ const ProductionIncentiveEntry = () => {
                 </div>
               )}
             </div>
-            <div className="border rounded-md">
+            <div className="table-frame">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -1373,15 +1411,16 @@ const ProductionIncentiveEntry = () => {
           </div>
 
           {/* Submit Button */}
-          <div className="mt-6 flex justify-end">
+          <div className="mt-6 flex justify-end border-t border-slate-100 pt-5">
             <Button
               onClick={handleSubmit}
-              disabled={isLoading}
+              disabled={isLoading || missingSetupItems.length > 0 || selectedCustomers.length === 0}
               className="px-8"
             >
               {isLoading ? "Submitting..." : "Submit"}
             </Button>
           </div>
+          </section>
 
           {/* Debug Info */}
           {isLoading && (
@@ -1390,12 +1429,6 @@ const ProductionIncentiveEntry = () => {
             </div>
           )}
 
-          <div className="text-sm text-gray-500 mt-4">
-            <p>Shifts loaded: {shifts.length}</p>
-            <p>Buildings loaded: {buildings.length}</p>
-            <p>Natures loaded: {natures.length}</p>
-            <p>Selected employees: {selectedCustomers.length}</p>
-          </div>
         </CardContent>
       </Card>
     </div>

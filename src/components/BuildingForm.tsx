@@ -6,6 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/use-toast';
 import { API_CONFIG } from '@/config/api';
+import { getTodayDateInputValue } from '@/lib/utils';
 
 interface Building {
   _id: string;
@@ -188,6 +189,7 @@ const BuildingForm: React.FC<BuildingFormProps> = ({ building, onSave, onCancel 
             id="startDate"
             name="startDate"
             type="date"
+            max={getTodayDateInputValue()}
             value={formData.startDate}
             onChange={handleInputChange}
             required
@@ -199,6 +201,7 @@ const BuildingForm: React.FC<BuildingFormProps> = ({ building, onSave, onCancel 
             id="endDate"
             name="endDate"
             type="date"
+            max={getTodayDateInputValue()}
             value={formData.endDate}
             onChange={handleInputChange}
             required

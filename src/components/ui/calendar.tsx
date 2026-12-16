@@ -11,12 +11,21 @@ function Calendar({
   className,
   classNames,
   showOutsideDays = true,
+  disabled,
   ...props
 }: CalendarProps) {
+  const endOfToday = new Date();
+  endOfToday.setHours(23, 59, 59, 999);
+  const disabledDays = [
+    { after: endOfToday },
+    ...(disabled ? (Array.isArray(disabled) ? disabled : [disabled]) : []),
+  ];
+
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn("p-3", className)}
+      disabled={disabledDays}
       classNames={{
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
         month: "space-y-4",

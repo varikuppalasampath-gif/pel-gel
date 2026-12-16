@@ -28,6 +28,7 @@ import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { API_ENDPOINTS } from '@/config/api';
+import PageHeader from '@/components/PageHeader';
 
 interface BuildingData {
   _id: string;
@@ -77,7 +78,8 @@ const Reports = () => {
 
   const reportTypeOptions = [
     { value: 'pdf', label: 'PDF' },
-    { value: 'csv', label: 'CSV' },
+    { value: 'csv', label: 'CSV (plain text)' },
+    { value: 'excel', label: 'Excel (.xlsx, colored header)' },
   ];
 
   const reportPeriodOptions = [
@@ -259,7 +261,7 @@ const Reports = () => {
         filename += `_${selectedBuilding}`;
       }
 
-      filename += `.${reportType}`;
+      filename += reportType === 'excel' ? '.xlsx' : `.${reportType}`;
 
       link.download = filename;
 
@@ -287,22 +289,16 @@ const Reports = () => {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center px-6 py-10">
-
-      {/* Page Header */}
-      <div className="w-full max-w-4xl mb-8 text-center">
-        <h1 className="text-3xl font-bold">
-          Reports
-        </h1>
-
-        <p className="mt-2 text-gray-600">
-          Download reports for different periods and date ranges
-        </p>
-      </div>
+    <div className="page-shell">
+      <PageHeader
+        eyebrow="Insights"
+        title="Reports"
+        description="Build and download allowance and production reports for a selected period."
+      />
 
       {/* Report Card */}
-      <Card className="w-full max-w-4xl shadow-md">
-        <CardContent className="space-y-6 p-8">
+      <Card className="w-full max-w-5xl">
+        <CardContent className="space-y-6 p-5 sm:p-7">
 
           {/* Report */}
           <div className="space-y-2">
@@ -547,6 +543,21 @@ const Reports = () => {
 
         </CardContent>
       </Card>
+      <div className="mt-5 grid w-full max-w-5xl grid-cols-1 gap-3 md:grid-cols-3">
+        {[
+          { step: '01', title: 'Choose a report', detail: 'Select the records you need to review.' },
+          { step: '02', title: 'Set the scope', detail: 'Choose a period, date range, and format.' },
+          { step: '03', title: 'Download', detail: 'Export your report for analysis or sharing.' },
+        ].map((item) => (
+          <div key={item.step} className="flex gap-3 rounded-xl border border-slate-200 bg-white/70 p-4">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xs font-bold text-blue-700">{item.step}</span>
+            <div>
+              <p className="text-sm font-semibold text-slate-800">{item.title}</p>
+              <p className="mt-1 text-xs leading-5 text-slate-500">{item.detail}</p>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 

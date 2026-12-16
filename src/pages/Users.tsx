@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Edit, UserPlus } from 'lucide-react';
 import { API_ENDPOINTS } from '@/config/api';
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
+import PageHeader from '@/components/PageHeader';
 
 interface User {
   _id: string;
@@ -296,15 +297,22 @@ const Users = () => {
   const selectedPermissions = form.watch('permissions') || [];
 
   return (
-    <div className="p-6">
-      <h1 className="text-3xl font-bold mb-6">User Management</h1>
+    <div className="page-shell">
+      <PageHeader
+        eyebrow="Access control"
+        title="User management"
+        description="Manage portal accounts, roles, and access permissions."
+      />
       
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Users</CardTitle>
+          <div>
+            <CardTitle className="text-lg">User accounts</CardTitle>
+            <p className="mt-1 text-sm text-slate-500">{totalItems} accounts configured</p>
+          </div>
           <Dialog open={isUserDialogOpen} onOpenChange={setIsUserDialogOpen}>
             <DialogTrigger asChild>
-              <Button onClick={handleAddUser} className="bg-blue-600 hover:bg-blue-700">
+              <Button onClick={handleAddUser}>
                 <UserPlus className="w-4 h-4 mr-2" />
                 Add User
               </Button>
@@ -419,7 +427,8 @@ const Users = () => {
             </DialogContent>
           </Dialog>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-0">
+          <div className="table-frame">
           <Table>
             <TableHeader>
               <TableRow>
@@ -474,6 +483,7 @@ const Users = () => {
               )}
             </TableBody>
           </Table>
+          </div>
           
           {/* Pagination */}
           {totalPages > 1 && (

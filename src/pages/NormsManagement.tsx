@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -28,6 +28,7 @@ import { Plus, Edit } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import NormsForm from '@/components/NormsForm';
 import { API_CONFIG } from '@/config/api';
+import PageHeader from '@/components/PageHeader';
 
 interface ProductionNature {
   _id: string;
@@ -148,27 +149,26 @@ const NormsManagement = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="page-shell">
+      <PageHeader
+        eyebrow="Master data"
+        title="Production norms"
+        description="Define production targets and incentive rules for each location."
+        actions={<Button onClick={handleAddNorm}><Plus className="h-4 w-4" />Add norm</Button>}
+      />
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-2xl font-bold">Production Norms Master</CardTitle>
-          <Button onClick={handleAddNorm} className="bg-blue-600 hover:bg-blue-700">
-            <Plus className="h-4 w-4 mr-2" />
-            ADD
-          </Button>
-        </CardHeader>
-        <CardContent>
-          <div className="border rounded-lg">
+        <CardContent className="p-5 sm:p-6">
+          <div className="table-frame">
             <Table>
               <TableHeader>
-                <TableRow className="bg-gray-800 text-white">
-                  <TableHead className="text-white font-bold">#</TableHead>
-                  <TableHead className="text-white font-bold">Building Name</TableHead>
-                  <TableHead className="text-white font-bold">Production Nature</TableHead>
-                  <TableHead className="text-white font-bold">Production Type</TableHead>
-                  <TableHead className="text-white font-bold">Man Power</TableHead>
-                  <TableHead className="text-white font-bold">Norms</TableHead>
-                  <TableHead className="text-white font-bold">Actions</TableHead>
+                <TableRow>
+                  <TableHead>#</TableHead>
+                  <TableHead>Building Name</TableHead>
+                  <TableHead>Production Nature</TableHead>
+                  <TableHead>Production Type</TableHead>
+                  <TableHead>Man Power</TableHead>
+                  <TableHead>Norms</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -186,7 +186,7 @@ const NormsManagement = () => {
                   </TableRow>
                 ) : (
                   normsData.map((norm, index) => (
-                    <TableRow key={norm._id} className={index % 2 === 1 ? "bg-red-50" : ""}>
+                    <TableRow key={norm._id}>
                       <TableCell className="font-medium">{(currentPage - 1) * 10 + index + 1}</TableCell>
                       <TableCell className="font-medium">{norm.building_id?.buildingName || 'N/A'}</TableCell>
                       <TableCell>{norm.productionNature}</TableCell>
@@ -197,7 +197,6 @@ const NormsManagement = () => {
                         <Button
                           size="sm"
                           onClick={() => handleEditNorm(norm)}
-                          className="bg-orange-500 hover:bg-orange-600"
                         >
                           <Edit className="h-4 w-4 mr-1" />
                           EDIT

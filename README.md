@@ -71,3 +71,17 @@ Yes, you can!
 To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
 
 Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+
+## Local development with the API
+
+The local API and MySQL setup are documented in the sibling `pel-gel-backend` project. To use the local backend, create or update `.env.local`:
+
+```dotenv
+VITE_API_BASE_URL=http://127.0.0.1:5000/api/v1
+```
+
+Then start the frontend with `npm run dev`. Without this override, the frontend uses its configured hosted API.
+
+## Spreadsheet downloads
+
+CSV files are plain text and cannot store colors or other cell formatting. Reports, Payroll, and Bulk Upload templates provide styled Excel (`.xlsx`) downloads with colored headers; CSV downloads remain available as unformatted alternatives. Bulk Upload accepts `.xlsx` and `.csv` files.
