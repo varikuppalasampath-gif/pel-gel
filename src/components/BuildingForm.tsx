@@ -182,8 +182,8 @@ const BuildingForm: React.FC<BuildingFormProps> = ({ building, onSave, onCancel 
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="min-w-0">
           <Label htmlFor="startDate">Start Date</Label>
           <Input
             id="startDate"
@@ -193,9 +193,10 @@ const BuildingForm: React.FC<BuildingFormProps> = ({ building, onSave, onCancel 
             value={formData.startDate}
             onChange={handleInputChange}
             required
+            className="w-full min-w-0"
           />
         </div>
-        <div>
+        <div className="min-w-0">
           <Label htmlFor="endDate">End Date</Label>
           <Input
             id="endDate"
@@ -205,6 +206,7 @@ const BuildingForm: React.FC<BuildingFormProps> = ({ building, onSave, onCancel 
             value={formData.endDate}
             onChange={handleInputChange}
             required
+            className="w-full min-w-0"
           />
         </div>
       </div>

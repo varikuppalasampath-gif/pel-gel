@@ -8,6 +8,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
 import {
   Table,
   TableBody,
@@ -17,10 +18,11 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ChevronDown, X } from 'lucide-react';
+import { CalendarIcon, ChevronDown, X } from 'lucide-react';
+import { format, startOfDay } from 'date-fns';
+import { cn } from '@/lib/utils';
 import { useToast } from '@/components/ui/use-toast';
 import { API_ENDPOINTS, API_CONFIG } from '@/config/api';
-import { getTodayDateInputValue } from '@/lib/utils';
 import PageHeader from '@/components/PageHeader';
 
 interface Building {
@@ -39,8 +41,10 @@ const AddGeneralIncentive = () => {
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [isLoadingBuildings, setIsLoadingBuildings] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [productionFromDate, setProductionFromDate] = useState('');
-  const [productionToDate, setProductionToDate] = useState('');
+  const [productionFromDate, setProductionFromDate] = useState<Date>();
+  const [productionToDate, setProductionToDate] = useState<Date>();
+  const [fromDateOpen, setFromDateOpen] = useState(false);
+  const [toDateOpen, setToDateOpen] = useState(false);
   
   const { toast } = useToast();
 
@@ -191,8 +195,8 @@ const AddGeneralIncentive = () => {
       const incentiveData = selectedBuildings.map(buildingId => ({
         building_id: buildingId,
         amount: buildingAmounts[buildingId],
-        production_from_date: productionFromDate,
-        production_to_date: productionToDate,
+        production_from_date: format(productionFromDate, 'yyyy-MM-dd'),
+        production_to_date: format(productionToDate, 'yyyy-MM-dd'),
         type: 'general_incentive'
       }));
 
@@ -217,8 +221,8 @@ const AddGeneralIncentive = () => {
         // Reset form
         setSelectedBuildings([]);
         setBuildingAmounts({});
-        setProductionFromDate('');
-        setProductionToDate('');
+        setProductionFromDate(undefined);
+        setProductionToDate(undefined);
       } else {
         throw new Error('Failed to create general incentive records');
       }
@@ -251,27 +255,73 @@ const AddGeneralIncentive = () => {
             </div>
           {/* Production Date Range */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
+            <div className="min-w-0">
               <Label htmlFor="productionFromDate">Production From Date</Label>
-              <Input
-                id="productionFromDate"
-                type="date"
-                max={getTodayDateInputValue()}
-                value={productionFromDate}
-                onChange={(e) => setProductionFromDate(e.target.value)}
-                className="mt-2"
-              />
+              <Popover open={fromDateOpen} onOpenChange={setFromDateOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    id="productionFromDate"
+                    type="button"
+                    variant="outline"
+                    className={cn(
+                      "mt-2 h-10 w-full min-w-0 justify-start text-left font-normal",
+                      !productionFromDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
+                    <span className="truncate">
+                      {productionFromDate ? format(productionFromDate, 'dd-MM-yyyy') : 'dd-mm-yyyy'}
+                    </span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={productionFromDate}
+                    onSelect={(date) => {
+                      setProductionFromDate(date);
+                      setFromDateOpen(false);
+                    }}
+                    disabled={(date) => date > startOfDay(new Date())}
+                    initialFocus
+                    className="pointer-events-auto"
+                  />
+                </PopoverContent>
+              </Popover>
             </div>
-            <div>
+            <div className="min-w-0">
               <Label htmlFor="productionToDate">Production To Date</Label>
-              <Input
-                id="productionToDate"
-                type="date"
-                max={getTodayDateInputValue()}
-                value={productionToDate}
-                onChange={(e) => setProductionToDate(e.target.value)}
-                className="mt-2"
-              />
+              <Popover open={toDateOpen} onOpenChange={setToDateOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    id="productionToDate"
+                    type="button"
+                    variant="outline"
+                    className={cn(
+                      "mt-2 h-10 w-full min-w-0 justify-start text-left font-normal",
+                      !productionToDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
+                    <span className="truncate">
+                      {productionToDate ? format(productionToDate, 'dd-MM-yyyy') : 'dd-mm-yyyy'}
+                    </span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={productionToDate}
+                    onSelect={(date) => {
+                      setProductionToDate(date);
+                      setToDateOpen(false);
+                    }}
+                    disabled={(date) => date > startOfDay(new Date())}
+                    initialFocus
+                    className="pointer-events-auto"
+                  />
+                </PopoverContent>
+              </Popover>
             </div>
           </div>
           </section>

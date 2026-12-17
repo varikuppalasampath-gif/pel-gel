@@ -257,7 +257,7 @@ const ViewAllowanceRecords = () => {
       <Card>
         <CardContent className="p-5 sm:p-6">
           {/* Filter Controls */}
-          <div className="app-panel mb-6 grid grid-cols-1 gap-4 md:grid-cols-3 xl:grid-cols-6">
+          <div className="app-panel mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
             <div>
               <Label htmlFor="recordType">Record Type</Label>
               <Select value={recordType} onValueChange={(value: 'allowance' | 'incentive') => setRecordType(value)}>
@@ -270,19 +270,19 @@ const ViewAllowanceRecords = () => {
                 </SelectContent>
               </Select>
             </div>
-            <div>
+            <div className="min-w-0">
               <Label htmlFor="fromDate">From Date</Label>
               <Popover open={fromDateOpen} onOpenChange={setFromDateOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant={"outline"}
                     className={cn(
-                      "w-full justify-start text-left font-normal mt-2",
+                      "mt-2 h-10 w-full min-w-0 justify-start text-left font-normal",
                       !fromDate && "text-muted-foreground"
                     )}
                   >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {fromDate ? format(fromDate, "PPP") : <span>Pick a date</span>}
+                    <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
+                    <span className="truncate">{fromDate ? format(fromDate, "PPP") : "Pick a date"}</span>
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
@@ -299,19 +299,19 @@ const ViewAllowanceRecords = () => {
                 </PopoverContent>
               </Popover>
             </div>
-            <div>
+            <div className="min-w-0">
               <Label htmlFor="toDate">To Date</Label>
               <Popover open={toDateOpen} onOpenChange={setToDateOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant={"outline"}
                     className={cn(
-                      "w-full justify-start text-left font-normal mt-2",
+                      "mt-2 h-10 w-full min-w-0 justify-start text-left font-normal",
                       !toDate && "text-muted-foreground"
                     )}
                   >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {toDate ? format(toDate, "PPP") : <span>Pick a date</span>}
+                    <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
+                    <span className="truncate">{toDate ? format(toDate, "PPP") : "Pick a date"}</span>
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">

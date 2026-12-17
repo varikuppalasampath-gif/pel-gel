@@ -50,17 +50,17 @@ const AppSidebar = () => {
   };
 
   const navClass = (active: boolean) =>
-    `h-10 rounded-lg px-3 text-sm transition-colors ${
+    `h-10 rounded-lg border-l-[3px] px-3 pl-[9px] text-sm transition-colors ${
       active
-        ? 'bg-rose-500/15 text-rose-50 ring-1 ring-inset ring-rose-300/10 hover:bg-rose-500/20'
-        : 'text-slate-300 hover:bg-white/5 hover:text-white'
+        ? 'border-l-[#c81e2b] bg-white/10 text-white hover:bg-white/10 data-[active=true]:bg-white/10 data-[active=true]:text-white data-[state=open]:hover:bg-white/10'
+        : 'border-l-transparent text-slate-300 hover:bg-white/5 hover:text-white'
     }`;
 
   const subNavClass = (active: boolean) =>
-    `h-9 rounded-lg px-3 text-[0.82rem] ${
+    `h-9 rounded-lg border-l-[3px] px-3 pl-[9px] text-[0.82rem] ${
       active
-        ? 'bg-white/10 font-medium text-white'
-        : 'text-slate-400 hover:bg-white/5 hover:text-slate-100'
+        ? 'border-l-[#c81e2b] bg-white/10 font-medium text-white hover:bg-white/10 data-[active=true]:bg-white/10 data-[active=true]:text-white'
+        : 'border-l-transparent text-slate-400 hover:bg-white/5 hover:text-slate-100'
     }`;
 
   const groups = [
@@ -94,7 +94,7 @@ const AppSidebar = () => {
 
   return (
     <Sidebar collapsible="icon" className="border-r-0">
-      <SidebarHeader className="bg-[#0d1728] px-4 pb-4 pt-5 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-1">
+      <SidebarHeader className="bg-transparent px-4 pb-4 pt-5 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-1">
         <div className="flex w-full items-center overflow-hidden group-data-[collapsible=icon]:hidden">
           <img
             src="/pel-logo-dark.png"
@@ -111,7 +111,7 @@ const AppSidebar = () => {
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="bg-[#0d1728] text-slate-200">
+      <SidebarContent className="bg-transparent text-slate-200">
         <SidebarGroup className="px-3 pt-3">
           <SidebarGroupLabel className="px-3 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-slate-500">
             Workspace
@@ -253,7 +253,7 @@ const AppSidebar = () => {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="bg-[#0d1728] px-3 pb-4">
+      <SidebarFooter className="bg-transparent px-3 pb-4">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton onClick={handleLogout} className="h-10 rounded-lg px-3 text-sm text-slate-400 hover:bg-rose-500/10 hover:text-rose-200">

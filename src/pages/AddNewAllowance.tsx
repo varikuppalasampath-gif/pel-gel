@@ -528,14 +528,15 @@ const AddNewAllowance = () => {
           </div>
           <div>
             <Label>Search employee</Label>
-            <div className="flex space-x-2">
+            <div className="flex min-w-0 gap-2">
               <Input
                 placeholder="Search by employee code"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && searchEmployees()}
+                className="min-w-0 flex-1"
               />
-              <Button onClick={searchEmployees} disabled={isSearching}>
+              <Button onClick={searchEmployees} disabled={isSearching} className="shrink-0">
                 <Search className="h-4 w-4" />
               </Button>
             </div>
@@ -603,11 +604,11 @@ const AddNewAllowance = () => {
           )}
 
           {/* Submit Button */}
-          <div className="flex justify-end">
+          <div className="flex justify-end pt-4">
             <Button 
               onClick={handleSubmit} 
               disabled={isSubmitting || selectedEmployees.length === 0}
-              className="bg-blue-600 hover:bg-blue-700"
+              className="w-full bg-blue-600 hover:bg-blue-700 sm:w-auto"
             >
               {isSubmitting ? 'Saving...' : 'Save Allowance Records'}
             </Button>

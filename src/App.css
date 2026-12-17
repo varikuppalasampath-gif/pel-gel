@@ -68,6 +68,12 @@ body {
   backdrop-filter: blur(12px);
 }
 
+div[data-sidebar="sidebar"] {
+  background:
+    radial-gradient(circle at 78% 20%, rgb(200 30 43 / 0.2), transparent 25rem),
+    linear-gradient(145deg, #0b1425 0%, #111f37 100%);
+}
+
 .app-card {
   border: 1px solid #e5eaf1;
   border-radius: 1rem;

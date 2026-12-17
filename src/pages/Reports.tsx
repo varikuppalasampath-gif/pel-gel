@@ -427,7 +427,7 @@ const Reports = () => {
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
 
               {/* Start Date */}
-              <div className="space-y-2">
+              <div className="min-w-0 space-y-2">
                 <label className="text-sm font-medium">
                   Start Date
                 </label>
@@ -440,15 +440,15 @@ const Reports = () => {
                     <Button
                       variant="outline"
                       className={cn(
-                        'h-11 w-full justify-start text-left font-normal',
+                        'h-11 w-full min-w-0 justify-start text-left font-normal',
                         !startDate && 'text-muted-foreground'
                       )}
                     >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
 
-                      {startDate
+                      <span className="truncate">{startDate
                         ? format(startDate, 'PPP')
-                        : 'Pick a date'}
+                        : 'Pick a date'}</span>
                     </Button>
                   </PopoverTrigger>
 
@@ -471,7 +471,7 @@ const Reports = () => {
               </div>
 
               {/* End Date */}
-              <div className="space-y-2">
+              <div className="min-w-0 space-y-2">
                 <label className="text-sm font-medium">
                   End Date
                 </label>
@@ -484,15 +484,15 @@ const Reports = () => {
                     <Button
                       variant="outline"
                       className={cn(
-                        'h-11 w-full justify-start text-left font-normal',
+                        'h-11 w-full min-w-0 justify-start text-left font-normal',
                         !endDate && 'text-muted-foreground'
                       )}
                     >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
 
-                      {endDate
+                      <span className="truncate">{endDate
                         ? format(endDate, 'PPP')
-                        : 'Pick a date'}
+                        : 'Pick a date'}</span>
                     </Button>
                   </PopoverTrigger>
 

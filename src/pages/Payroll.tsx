@@ -287,94 +287,98 @@ const Payroll = () => {
       <Card>
         <CardContent className="p-5 sm:p-6">
           {/* Filter Controls */}
-          <div className="app-panel mb-6 grid grid-cols-1 gap-4 md:grid-cols-5">
-            <div>
-              <Label htmlFor="fromDate">From Date</Label>
-              <Popover open={fromDateOpen} onOpenChange={setFromDateOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant={"outline"}
-                    className={cn(
-                      "w-full justify-start text-left font-normal mt-2",
-                      !fromDate && "text-muted-foreground"
-                    )}
-                  >
-                    <Calendar className="mr-2 h-4 w-4" />
-                    {fromDate ? format(fromDate, "PPP") : <span>Pick a date</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <CalendarComponent
-                    mode="single"
-                    selected={fromDate}
-                    onSelect={(date) => {
-                      setFromDate(date);
-                      setFromDateOpen(false);
-                    }}
-                    initialFocus
-                    className={cn("p-3 pointer-events-auto")}
-                  />
-                </PopoverContent>
-              </Popover>
+          <div className="app-panel mb-6 space-y-4">
+            <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="min-w-0">
+                <Label htmlFor="fromDate">From Date</Label>
+                <Popover open={fromDateOpen} onOpenChange={setFromDateOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "mt-2 h-10 w-full min-w-0 justify-start text-left font-normal",
+                        !fromDate && "text-muted-foreground"
+                      )}
+                    >
+                      <Calendar className="mr-2 h-4 w-4 shrink-0" />
+                      <span className="truncate">{fromDate ? format(fromDate, "PPP") : "Pick a date"}</span>
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <CalendarComponent
+                      mode="single"
+                      selected={fromDate}
+                      onSelect={(date) => {
+                        setFromDate(date);
+                        setFromDateOpen(false);
+                      }}
+                      initialFocus
+                      className={cn("p-3 pointer-events-auto")}
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+              <div className="min-w-0">
+                <Label htmlFor="toDate">To Date</Label>
+                <Popover open={toDateOpen} onOpenChange={setToDateOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "mt-2 h-10 w-full min-w-0 justify-start text-left font-normal",
+                        !toDate && "text-muted-foreground"
+                      )}
+                    >
+                      <Calendar className="mr-2 h-4 w-4 shrink-0" />
+                      <span className="truncate">{toDate ? format(toDate, "PPP") : "Pick a date"}</span>
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <CalendarComponent
+                      mode="single"
+                      selected={toDate}
+                      onSelect={(date) => {
+                        setToDate(date);
+                        setToDateOpen(false);
+                      }}
+                      initialFocus
+                      className={cn("p-3 pointer-events-auto")}
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
             </div>
-            <div>
-              <Label htmlFor="toDate">To Date</Label>
-              <Popover open={toDateOpen} onOpenChange={setToDateOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant={"outline"}
-                    className={cn(
-                      "w-full justify-start text-left font-normal mt-2",
-                      !toDate && "text-muted-foreground"
-                    )}
-                  >
-                    <Calendar className="mr-2 h-4 w-4" />
-                    {toDate ? format(toDate, "PPP") : <span>Pick a date</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <CalendarComponent
-                    mode="single"
-                    selected={toDate}
-                    onSelect={(date) => {
-                      setToDate(date);
-                      setToDateOpen(false);
-                    }}
-                    initialFocus
-                    className={cn("p-3 pointer-events-auto")}
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-            <div className="flex items-end">
-              <Button 
-                onClick={handleSearch}
-                disabled={isLoading}
-                className="w-full"
-              >
-                <Search className="h-4 w-4 mr-2" />
-                {isLoading ? 'Searching...' : 'Generate Report'}
-              </Button>
-            </div>
-            <div className="flex items-end">
-              <Button 
-                onClick={downloadCSV}
-                disabled={payrollRecords.length === 0}
-                className="w-full"
-              >
-                <Download className="h-4 w-4 mr-2" />
-                Download CSV
-              </Button>
-            </div>
-            <div className="flex items-end">
-              <Button
-                onClick={downloadExcel}
-                disabled={payrollRecords.length === 0 || isExportingExcel}
-                className="w-full"
-              >
-                <Download className="h-4 w-4 mr-2" />
-                {isExportingExcel ? 'Preparing Excel...' : 'Download Excel'}
-              </Button>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="flex items-end">
+                <Button
+                  onClick={handleSearch}
+                  disabled={isLoading}
+                  className="w-full"
+                >
+                  <Search className="mr-2 h-4 w-4" />
+                  {isLoading ? 'Searching...' : 'Generate Report'}
+                </Button>
+              </div>
+              <div className="flex items-end">
+                <Button
+                  onClick={downloadCSV}
+                  disabled={payrollRecords.length === 0}
+                  className="w-full"
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  Download CSV
+                </Button>
+              </div>
+              <div className="flex items-end">
+                <Button
+                  onClick={downloadExcel}
+                  disabled={payrollRecords.length === 0 || isExportingExcel}
+                  className="w-full"
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  {isExportingExcel ? 'Preparing Excel...' : 'Download Excel'}
+                </Button>
+              </div>
             </div>
           </div>
 
