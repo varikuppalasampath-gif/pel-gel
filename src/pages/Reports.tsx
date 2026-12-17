@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -23,6 +24,7 @@ import {
   CalendarIcon,
   Download,
   Building,
+  FileText,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -296,8 +298,16 @@ const Reports = () => {
         description="Build and download allowance and production reports for a selected period."
       />
 
-      {/* Report Card */}
-      <Card className="w-full max-w-5xl">
+      <Card className="report-builder-card w-full max-w-5xl">
+        <CardHeader className="report-builder-header flex-row items-center gap-4 space-y-0 p-5 sm:p-7">
+          <span className="report-builder-icon">
+            <FileText className="h-5 w-5" />
+          </span>
+          <div className="space-y-1">
+            <CardTitle className="text-lg font-semibold">Configure your report</CardTitle>
+            <CardDescription>Choose the data, date range, and export format you need.</CardDescription>
+          </div>
+        </CardHeader>
         <CardContent className="space-y-6 p-5 sm:p-7">
 
           {/* Report */}
@@ -549,8 +559,8 @@ const Reports = () => {
           { step: '02', title: 'Set the scope', detail: 'Choose a period, date range, and format.' },
           { step: '03', title: 'Download', detail: 'Export your report for analysis or sharing.' },
         ].map((item) => (
-          <div key={item.step} className="flex gap-3 rounded-xl border border-slate-200 bg-white/70 p-4">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xs font-bold text-blue-700">{item.step}</span>
+          <div key={item.step} className="report-step-card">
+            <span className="report-step-number">{item.step}</span>
             <div>
               <p className="text-sm font-semibold text-slate-800">{item.title}</p>
               <p className="mt-1 text-xs leading-5 text-slate-500">{item.detail}</p>

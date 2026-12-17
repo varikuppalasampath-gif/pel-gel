@@ -225,7 +225,7 @@ const Dashboard = () => {
               <span className="block text-sm font-semibold text-slate-800">Production entry</span>
               <span className="mt-1 block text-xs text-slate-500">Record completed work</span>
             </span>
-            <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
+            <ArrowRight className="dashboard-action-arrow h-4 w-4 shrink-0" />
           </Link>
           <Link to="/staff" className="dashboard-action-link">
             <span className="dashboard-action-icon"><Users className="h-5 w-5" /></span>
@@ -233,7 +233,7 @@ const Dashboard = () => {
               <span className="block text-sm font-semibold text-slate-800">Employee master</span>
               <span className="mt-1 block text-xs text-slate-500">Find or update a person</span>
             </span>
-            <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
+            <ArrowRight className="dashboard-action-arrow h-4 w-4 shrink-0" />
           </Link>
           <Link to="/reports" className="dashboard-action-link">
             <span className="dashboard-action-icon"><FileText className="h-5 w-5" /></span>
@@ -241,7 +241,7 @@ const Dashboard = () => {
               <span className="block text-sm font-semibold text-slate-800">Reports</span>
               <span className="mt-1 block text-xs text-slate-500">Review and export activity</span>
             </span>
-            <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
+            <ArrowRight className="dashboard-action-arrow h-4 w-4 shrink-0" />
           </Link>
           <Link to="/payroll" className="dashboard-action-link">
             <span className="dashboard-action-icon"><Wallet className="h-5 w-5" /></span>
@@ -249,7 +249,7 @@ const Dashboard = () => {
               <span className="block text-sm font-semibold text-slate-800">Payroll</span>
               <span className="mt-1 block text-xs text-slate-500">Review timesheet records</span>
             </span>
-            <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
+            <ArrowRight className="dashboard-action-arrow h-4 w-4 shrink-0" />
           </Link>
         </div>
       </section>

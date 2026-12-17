@@ -81,11 +81,11 @@ const Settings = () => {
       />
       
       <Tabs defaultValue="general" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="general">GENERAL</TabsTrigger>
-          <TabsTrigger value="timesheet">TIMESHEET</TabsTrigger>
-          <TabsTrigger value="payroll">PAYROLL</TabsTrigger>
-          <TabsTrigger value="notifications">NOTIFICATIONS</TabsTrigger>
+        <TabsList className="settings-tabs-list grid h-auto w-full grid-cols-4 gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1.5">
+          <TabsTrigger className="settings-tabs-trigger" value="general">GENERAL</TabsTrigger>
+          <TabsTrigger className="settings-tabs-trigger" value="timesheet">TIMESHEET</TabsTrigger>
+          <TabsTrigger className="settings-tabs-trigger" value="payroll">PAYROLL</TabsTrigger>
+          <TabsTrigger className="settings-tabs-trigger" value="notifications">NOTIFICATIONS</TabsTrigger>
         </TabsList>
         
         <TabsContent value="general" className="space-y-6">

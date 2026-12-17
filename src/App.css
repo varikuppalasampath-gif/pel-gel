@@ -75,10 +75,80 @@ div[data-sidebar="sidebar"] {
 }
 
 .app-card {
-  border: 1px solid #e5eaf1;
+  border: 1px solid #e2e8f0;
   border-radius: 1rem;
-  background: linear-gradient(145deg, #fff 0%, #fff 70%, #fff5f6 100%);
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 30px rgb(15 23 42 / 0.035);
+  background: linear-gradient(140deg, #fff 0%, #fff 76%, #f5f8fb 100%);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 28px rgb(15 23 42 / 0.04);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.app-card:focus-within {
+  border-color: #c5dbe2;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 28px rgb(15 23 42 / 0.04), 0 0 0 3px rgb(22 142 170 / 0.06);
+}
+
+.report-builder-header {
+  border-bottom: 1px solid #edf2f7;
+}
+
+.report-builder-icon {
+  display: flex;
+  height: 2.75rem;
+  width: 2.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dbeafe;
+  border-radius: 0.9rem;
+  background: linear-gradient(135deg, #eff6ff, #ecfdf5);
+  color: #147d91;
+}
+
+.report-step-card {
+  display: flex;
+  gap: 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #fff 0%, #fff 72%, #f0fdfa 100%);
+  padding: 1rem;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.03), 0 6px 18px rgb(15 23 42 / 0.025);
+}
+
+.report-step-number {
+  display: flex;
+  height: 2rem;
+  width: 2rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dbeafe;
+  border-radius: 0.7rem;
+  background: linear-gradient(135deg, #eff6ff, #ecfdf5);
+  color: #147d91;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.settings-tabs-list {
+  align-items: stretch;
+}
+
+.settings-tabs-trigger {
+  min-height: 2.75rem;
+  border-radius: 0.7rem;
+  color: #64748b;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.settings-tabs-list .settings-tabs-trigger:hover:not([data-state="active"]) {
+  background: #fff;
+  color: #334155;
+}
+
+.settings-tabs-list .settings-tabs-trigger[data-state="active"] {
+  background: linear-gradient(110deg, #3074d8 0%, #168eaa 53%, #12a451 100%);
+  color: #fff;
+  box-shadow: 0 5px 14px rgb(22 142 170 / 0.2);
 }
 
 .dashboard-hero {
@@ -267,34 +337,36 @@ div[data-sidebar="sidebar"] {
 
 .dashboard-stat-link:focus-visible,
 .dashboard-action-link:focus-visible {
-  box-shadow: 0 0 0 3px rgb(200 30 43 / 0.28);
+  box-shadow: 0 0 0 3px rgb(22 142 170 / 0.24);
 }
 
 .dashboard-stat-card {
   position: relative;
   height: 100%;
   overflow: hidden;
-  border: 1px solid #e5eaf1;
+  border: 1px solid #e2e8f0;
   border-radius: 1rem;
-  background: linear-gradient(145deg, #fff 0%, #fff 72%, #fff4f5 100%);
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 24px rgb(15 23 42 / 0.035);
-  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  background:
+    radial-gradient(circle at 100% 100%, rgb(18 164 81 / 0.045), transparent 13rem),
+    #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.035);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
 .dashboard-stat-card::before {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 3px;
-  background: #c81e2b;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #3074d8, #168eaa 53%, #12a451);
   content: "";
-  opacity: 0;
-  transition: opacity 160ms ease;
+  opacity: 0.55;
+  transition: opacity 180ms ease;
 }
 
 .dashboard-stat-link:hover .dashboard-stat-card {
-  transform: translateY(-2px);
-  border-color: #e2c6c8;
-  box-shadow: 0 14px 28px rgb(15 23 42 / 0.08);
+  transform: translateY(-3px);
+  border-color: #bfdbdf;
+  box-shadow: 0 14px 30px rgb(15 23 42 / 0.09);
 }
 
 .dashboard-stat-link:hover .dashboard-stat-card::before {
@@ -308,9 +380,10 @@ div[data-sidebar="sidebar"] {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border-radius: 0.8rem;
-  background: #fff1f2;
-  color: #b4232d;
+  border: 1px solid #dbeafe;
+  border-radius: 0.85rem;
+  background: linear-gradient(135deg, #eff6ff, #ecfdf5);
+  color: #147d91;
 }
 
 .dashboard-action-link {
@@ -318,17 +391,18 @@ div[data-sidebar="sidebar"] {
   min-height: 5.25rem;
   align-items: center;
   gap: 0.9rem;
-  border: 1px solid #e5eaf1;
-  border-radius: 0.9rem;
-  background: linear-gradient(135deg, #fff 0%, #fff 74%, #fff3f4 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: #fff;
   padding: 0.9rem 1rem;
-  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.025);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .dashboard-action-link:hover {
-  transform: translateY(-1px);
-  border-color: #e5c4c7;
-  box-shadow: 0 8px 18px rgb(15 23 42 / 0.06);
+  transform: translateY(-2px);
+  border-color: #bfdbdf;
+  box-shadow: 0 10px 24px rgb(15 23 42 / 0.075);
 }
 
 .dashboard-action-icon {
@@ -338,16 +412,27 @@ div[data-sidebar="sidebar"] {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border-radius: 0.75rem;
-  background: #fff1f2;
-  color: #b4232d;
+  border: 1px solid #dbeafe;
+  border-radius: 0.8rem;
+  background: linear-gradient(135deg, #eff6ff, #ecfdf5);
+  color: #147d91;
+}
+
+.dashboard-action-arrow {
+  color: #94a3b8;
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.dashboard-action-link:hover .dashboard-action-arrow {
+  transform: translateX(3px);
+  color: #168eaa;
 }
 
 .table-frame {
   overflow: hidden;
-  border: 1px solid #e5eaf1;
-  border-radius: 0.75rem;
-  background: linear-gradient(145deg, #fff 0%, #fff 75%, #fff8f8 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 0.9rem;
+  background: linear-gradient(145deg, #fff 0%, #fff 76%, #f5f8fb 100%);
 }
 
 .table-frame thead tr {
@@ -382,9 +467,9 @@ div[data-sidebar="sidebar"] {
 }
 
 .app-panel {
-  border: 1px solid #e5eaf1;
-  border-radius: 0.85rem;
-  background: linear-gradient(135deg, #fff7f8 0%, #f8fafc 65%, #f1f5f9 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #f8fafc 0%, #fff 62%, #f0fdfa 100%);
   padding: 1rem;
 }
 
